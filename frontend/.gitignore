@@ -1,0 +1,4 @@
+*.tsbuildinfo
+.nx/
+dist
+lib

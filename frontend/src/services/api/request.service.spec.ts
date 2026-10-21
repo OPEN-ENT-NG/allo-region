@@ -1,0 +1,75 @@
+import { requestService } from "./request.service";
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+
+describe("requestService", () => {
+  const fetchMock = vi.spyOn(globalThis, "fetch");
+
+  afterEach(() => fetchMock.mockReset());
+
+  it("returns the user's requests", async () => {
+    const requests = [
+      { id: 7, title: "Fuite", createdAt: "2026-11-03", status: null },
+    ];
+    fetchMock.mockResolvedValue(jsonResponse(requests));
+
+    await expect(requestService.list()).resolves.toEqual(requests);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/alloregion/api/requests",
+      expect.objectContaining({ headers: { Accept: "application/json" } }),
+    );
+  });
+
+  it("sends the request and its photos as multipart", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ id: 12 }, 201));
+    const photo = new File(["jpeg"], "fuite.jpg", { type: "image/jpeg" });
+
+    await expect(
+      requestService.create({
+        category: "heating",
+        title: "Radiateur froid",
+        description: "Salle B12",
+        location: "Bâtiment B",
+        photos: [photo],
+      }),
+    ).resolves.toEqual({ id: 12 });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/alloregion/api/requests");
+    expect(init?.method).toBe("POST");
+    const form = init?.body;
+    if (!(form instanceof FormData)) throw new Error("multipart body expected");
+    expect(form.get("category")).toBe("heating");
+    expect(form.get("title")).toBe("Radiateur froid");
+    expect(form.get("location")).toBe("Bâtiment B");
+    expect(form.getAll("photos")).toHaveLength(1);
+  });
+
+  // The Region refusing the call comes back as a 502: it must not pass for a success.
+  it.each([
+    ["list", () => requestService.list()],
+    ["get", () => requestService.get(7)],
+    [
+      "create",
+      () =>
+        requestService.create({
+          category: "heating",
+          title: "Radiateur froid",
+          description: "Salle B12",
+          location: "",
+          photos: [],
+        }),
+    ],
+  ])("rejects %s on an HTTP error", async (_name, call) => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ message: "Ticketing service rejected the request" }, 502),
+    );
+
+    await expect(call()).rejects.toThrow("answered 502");
+    await expect(call()).rejects.toMatchObject({ status: 502 });
+  });
+});

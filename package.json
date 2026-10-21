@@ -1,0 +1,100 @@
+{
+  "name": "@edifice.io/alloregion",
+  "version": "0.1.0-develop.0",
+  "private": true,
+  "description": "Allô Région application",
+  "author": "Edifice",
+  "license": "Proprietary License",
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "npm": "please-use-pnpm",
+    "yarn": "please-use-pnpm",
+    "pnpm": ">=9.12.0",
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:backend": "pnpm run copy:static && pnpm --filter '*-backend' dev",
+    "dev:frontend": "pnpm --filter '*-frontend' dev",
+    "clean": "pnpm -r --parallel clean && rm -rf node_modules && rm -f pnpm-lock.yaml",
+    "clean:frontend": "pnpm --filter '*-frontend' clean",
+    "clean:backend": "pnpm --filter '*-backend' clean",
+    "clean:client-rest": "pnpm --filter '*-client-rest' clean",
+    "build": "NO_POSTBUILD=1 pnpm -r build && pnpm --filter \"*-backend\" run postbuild",
+    "build:prod": "NODE_ENV=production pnpm -r build:prod && pnpm --filter \"*-backend\" postbuild",
+    "build:backend": "pnpm --filter '*-backend' build",
+    "build:frontend": "pnpm --filter '*-frontend' build",
+    "build:client-rest": "pnpm --filter '*-client-rest' build",
+    "deploy:prod": "pnpm --filter \"*-backend\" --prod deploy --legacy ${DEPLOY_TARGET}",
+    "install:prod": "pnpm -r install",
+    "generate:client-rest": "edifice-generate-rest-client",
+    "test:backend": "pnpm --filter '*-backend' test",
+    "test:frontend": "pnpm --filter '*-frontend' test",
+    "lint": "pnpm -r lint",
+    "lint:fix": "pnpm -r lint:fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yaml,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yaml,yml}\"",
+    "pre-commit": "lint-staged && pnpm run build",
+    "pre-push": "true",
+    "postinstall": "[ -n \"$DEPLOY_TARGET\" ] && exit 0; edifice-cli check-singletons",
+    "prepare": "[ \"$HUSKY\" = \"0\" ] || husky",
+    "prune:prod": "pnpm -r prune:prod && CI=true NPM_CONFIG_IGNORE_SCRIPTS=true pnpm prune --prod --production --loglevel verbose",
+    "docs:swagger:pdf": "pnpm --filter '*-backend' docs:pdf --host=${SWAGGER_HOST:-127.0.0.1} --port=${SWAGGER_PORT:-3004}",
+    "docs:uml:generate": "rm -rf ./docs/output && docker compose run --rm plantuml -tsvg /workspace/docs/uml/**/* -o /workspace/docs/output",
+    "docs:uml:generate:macos": "rm -rf ./docs/output/* && plantuml -tsvg ./docs/uml/**/* -o ${PWD}/docs/output/",
+    "docs:uml:install:macos": "brew install plantuml",
+    "publish": "X_DOCKER_NPM_TOKEN=${NPM_TOKEN} edifice publish --dry-run=false --debug",
+    "publish:client-rest": "pnpm --filter *-client-rest run publish:all",
+    "copy:static": "rm -rf ./backend/public/* && mkdir -p ./backend/public/ && cp -R ./frontend/dist/*.html ./backend/public/ && cp -R ./frontend/dist/public/* ./backend/public/"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "20.1.0",
+    "@commitlint/config-conventional": "20.0.0",
+    "@edifice.io/cli": "2.6.10",
+    "@edifice.io/edifice-nestjs-core": "develop",
+    "@eslint/js": "9.35.0",
+    "@eslint/json": "0.13.2",
+    "@types/node": "22.16.0",
+    "@vitest/coverage-v8": "2.1.9",
+    "@vitest/ui": "2.1.9",
+    "cz-conventional-changelog": "3.3.0",
+    "eslint": "9.35.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-prettier": "5.5.4",
+    "globals": "16.4.0",
+    "husky": "9.1.7",
+    "jiti": "2.6.1",
+    "lint-staged": "16.2.4",
+    "prettier": "3.6.2",
+    "typescript": "5.9.2",
+    "typescript-eslint": "8.43.0",
+    "vitest": "2.1.9"
+  },
+  "prettier": {
+    "singleQuote": false,
+    "semi": true,
+    "tabWidth": 2
+  },
+  "dependencies": {
+    "class-transformer": "0.5.1",
+    "class-validator": "0.14.2",
+    "uuid": "11.1.0"
+  },
+  "lint-staged": {
+    "**/*.{js,ts,tsx}": [
+      "eslint --fix --no-warn-ignored"
+    ],
+    "**/*": "prettier --write --ignore-unknown"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
+  },
+  "pnpm": {
+    "overrides": {
+      "image-size@<1.2.1": "^1.2.1"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+CREATE TABLE alloregion.ticket (
+  id BIGSERIAL PRIMARY KEY,
+  ticket_number VARCHAR(255) NOT NULL,
+  ent_id VARCHAR(255) NOT NULL,
+  creation_date TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
