@@ -1,3 +1,4 @@
+import { useEdificeClient } from "@edifice.io/react";
 import {
   queryOptions,
   useMutation,
@@ -25,7 +26,16 @@ const requestQueries = {
     }),
 };
 
-export const useUserSchools = () => useQuery(requestQueries.schools());
+// The ENT route lists the structures of all the user's groups, umbrella ones included:
+// their schools are those of their profile, which the userinfo lists.
+export const useUserSchools = () => {
+  const { user } = useEdificeClient();
+  return useQuery({
+    ...requestQueries.schools(),
+    select: (schools) =>
+      schools.filter(({ id }) => user?.structures.includes(id)),
+  });
+};
 
 export const useUserRequests = () => useQuery(requestQueries.mine());
 

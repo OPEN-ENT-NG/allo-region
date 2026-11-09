@@ -19,6 +19,10 @@ vi.mock("@edifice.io/react", async (importOriginal) => ({
 
 const LYCEE_A = { id: "s-a", name: "Lycée A", uai: "0750001A" };
 const LYCEE_B = { id: "s-b", name: "Lycée B", uai: "0750002B" };
+// Listed by the ENT for a group of the user, but not one of their schools.
+const UMBRELLA = { id: "s-region", name: "Région", uai: "0599999X" };
+
+const USER = { structures: [LYCEE_A.id, LYCEE_B.id] };
 
 const SUBMIT = { name: "Transmettre le signalement" };
 
@@ -29,7 +33,7 @@ const renderPanel = (
 ) =>
   render(
     <QueryClientProvider client={queryClient}>
-      <EdificeClientTestProvider>
+      <EdificeClientTestProvider user={USER}>
         <MemoryRouter initialEntries={["/new"]}>
           <Routes>
             <Route path="/" element={<p>Tes signalements</p>} />
@@ -181,6 +185,23 @@ describe("RequestPanel", () => {
     });
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: ["requests", "mine"],
+    });
+  });
+
+  it("keeps only the schools of the userinfo, an umbrella structure left out", async () => {
+    vi.mocked(requestService.schools).mockResolvedValue([UMBRELLA, LYCEE_A]);
+    const user = userEvent.setup();
+    await renderForm();
+
+    expect(
+      screen.queryByText("Sélectionner ton établissement"),
+    ).not.toBeInTheDocument();
+    await fillReport(user);
+    await user.click(screen.getByRole("button", SUBMIT));
+
+    expect(vi.mocked(requestService.create).mock.calls[0][0]).toMatchObject({
+      structureId: "s-a",
+      uai: "0750001A",
     });
   });
 
