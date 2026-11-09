@@ -6,7 +6,7 @@ export const REQUEST_CONSTRAINTS = {
   descriptionMaxLength: 255,
   locationMaxLength: 50,
   maxPhotos: 3,
-  maxPhotoBytes: 5 * 1024 * 1024,
+  maxPhotoBytes: 2 * 1024 * 1024,
   photoMimeTypes: ["image/jpeg", "image/png", "image/webp"],
 } as const;
 

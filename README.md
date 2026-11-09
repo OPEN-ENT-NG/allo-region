@@ -53,7 +53,7 @@ Points ouverts avec la Région :
 
 - `userIdEnt` est limité à 32 caractères alors qu'un id ENT en fait 36 : la limite est à porter à 36 ;
 - la liste renvoie les photos de chaque demande en base64, ce qui l'alourdit vite ;
-- la taille maximale d'une requête n'est pas documentée : trois photos de 5 Mo font environ 20 Mo de JSON.
+- la taille maximale d'une requête n'est pas documentée : trois photos de 2 Mo font environ 8 Mo de JSON.
 
 En local, un faux service répond sur l'URL du modèle `.env.template`, contrôle les champs comme la spécification (sauf `userIdEnt`, accepté jusqu'à 36 caractères) et garde ses demandes d'un redémarrage à l'autre (fichier `alloregion-fake-demandes.json` du répertoire temporaire du système). Il crée les demandes « Demande déposée », sans date de traitement ni suite ; pour en faire avancer une, modifier `statut`, `suite`, `dateAnalyse` ou `dateCloture` dans ce fichier, relu à chaque appel :
 

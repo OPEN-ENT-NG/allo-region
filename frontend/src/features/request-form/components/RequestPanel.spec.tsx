@@ -250,8 +250,8 @@ describe("RequestPanel", () => {
     ],
     [
       "a photo above the size limit",
-      [jpeg("big.jpg", 5 * 1024 * 1024 + 1)],
-      "Chaque photo doit faire au plus 5 Mo.",
+      [jpeg("big.jpg", 2 * 1024 * 1024 + 1)],
+      "Chaque photo doit faire au plus 2 Mo.",
     ],
   ])("refuses %s before sending", async (_case, files, message) => {
     const user = userEvent.setup({ applyAccept: false });
@@ -309,7 +309,7 @@ describe("RequestPanel", () => {
     const group = screen.getByRole("group", { name: "Joindre une photo :" });
     expect(
       within(group).getByRole("button", { name: "Ajouter une photo" }),
-    ).toHaveAccessibleDescription("Limité à 3 photos, 5 Mo maximum par photo.");
+    ).toHaveAccessibleDescription("Limité à 3 photos, 2 Mo maximum par photo.");
   });
 
   it("attaches up to three photos", async () => {

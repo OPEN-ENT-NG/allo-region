@@ -28,7 +28,7 @@ describe("validatePhotos", () => {
     );
   });
 
-  it("refuses a photo above 5 MB", () => {
+  it("refuses a photo above 2 MB", () => {
     expect(
       validatePhotos([
         photo("image/jpeg", REQUEST_CONSTRAINTS.maxPhotoBytes + 1),
