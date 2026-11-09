@@ -88,14 +88,19 @@ describe("RequestPanel", () => {
     expect(screen.queryByRole("button", SUBMIT)).not.toBeInTheDocument();
   });
 
-  it("says so when the user's schools cannot be read", async () => {
-    vi.mocked(requestService.schools).mockRejectedValue(new Error("502"));
+  it("says why the user's schools cannot be read", async () => {
+    vi.mocked(requestService.schools).mockRejectedValue(
+      new Error("GET /userbook/structures answered 502"),
+    );
     renderPanel();
 
     expect(
       await screen.findByText(
         "Impossible de récupérer tes établissements. Réessaie plus tard.",
       ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("GET /userbook/structures answered 502"),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", SUBMIT)).not.toBeInTheDocument();
   });
@@ -195,8 +200,12 @@ describe("RequestPanel", () => {
     });
   });
 
-  it("keeps the report and says so when it could not be sent", async () => {
-    vi.mocked(requestService.create).mockRejectedValue(new Error("502"));
+  it("keeps the report and says why it could not be sent", async () => {
+    vi.mocked(requestService.create).mockRejectedValue(
+      new Error(
+        "Ticketing service answered 422: photo1: L'image est trop grande.",
+      ),
+    );
     const user = userEvent.setup();
     await renderForm();
 
@@ -204,10 +213,18 @@ describe("RequestPanel", () => {
     await user.click(screen.getByRole("button", SUBMIT));
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        "Le signalement n’a pas pu être envoyé. Réessaie dans quelques instants.",
-        { isDismissible: true },
-      ),
+      expect(toast.error).toHaveBeenCalledWith(expect.anything(), {
+        isDismissible: true,
+      }),
+    );
+    const { container } = render(
+      <>{vi.mocked(toast.error).mock.calls[0][0]}</>,
+    );
+    expect(container).toHaveTextContent(
+      "Le signalement n’a pas pu être envoyé. Réessaie dans quelques instants.",
+    );
+    expect(container).toHaveTextContent(
+      "Ticketing service answered 422: photo1: L'image est trop grande.",
     );
     expect(screen.getByLabelText(/Titre du signalement/)).toHaveValue(
       "Radiateur en panne",

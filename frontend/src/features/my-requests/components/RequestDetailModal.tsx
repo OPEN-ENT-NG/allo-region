@@ -2,6 +2,7 @@ import type { UserRequestDto } from "@edifice.io/alloregion-client-rest";
 import { Alert, Flex, LoadingScreen, Modal } from "@edifice.io/react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { ErrorMessage } from "~/components/ErrorMessage";
 import { APP_CODE } from "~/config/constants";
 import { useRequestDetail } from "~/services/queries/request.queries";
 import { RequestDetailFields } from "./RequestDetailFields";
@@ -38,7 +39,12 @@ export const RequestDetailModal = ({
       <Modal.Body>
         {detail.isPending && <LoadingScreen position={false} />}
         {detail.isError && (
-          <Alert type="danger">{t("alloregion.request.detail.error")}</Alert>
+          <Alert type="danger">
+            <ErrorMessage
+              text={t("alloregion.request.detail.error")}
+              error={detail.error}
+            />
+          </Alert>
         )}
         {detail.isSuccess && <RequestDetailFields detail={detail.data} />}
       </Modal.Body>

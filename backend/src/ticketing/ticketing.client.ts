@@ -6,6 +6,7 @@ import {
   Logger,
   NotFoundException,
   ServiceUnavailableException,
+  UnprocessableEntityException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { imageType } from "@app/common/image-type";
@@ -102,6 +103,7 @@ const isReceivedTicket = (value: unknown): value is ReceivedTicket =>
   typeof value.titre === "string";
 
 // Problem details (RFC 7807) tell why the service refused, such as a field too long or an unknown school.
+// Their detail often repeats the violations, said once here.
 const describeProblem = (body: unknown): string => {
   if (!isObject(body)) return "";
   const violations = Array.isArray(body.violations)
@@ -109,9 +111,10 @@ const describeProblem = (body: unknown): string => {
         .filter(isObject)
         .map(({ propertyPath, title }) => `${propertyPath}: ${title}`)
     : [];
-  return [body.detail, ...violations]
-    .filter((part) => typeof part === "string" && part)
-    .join("; ");
+  const parts = [body.detail, ...violations].filter(
+    (part): part is string => typeof part === "string" && part !== "",
+  );
+  return [...new Set(parts)].join("; ");
 };
 
 // Contract of the Region's API (OpenAPI "API ENT" 1.0.0, Basic auth), known only by this class:
@@ -246,14 +249,18 @@ export class TicketingClient {
 
   private async readJson(response: Response): Promise<unknown> {
     if (!response.ok) {
-      // A refusal may come without problem details: it is logged either way.
+      // A refusal may come without problem details: its status alone is then logged and passed on.
       const problem = describeProblem(
         await response.json().catch(() => undefined),
       );
-      this.logger.error(
-        `Ticketing service answered ${response.status}${problem ? `: ${problem}` : ""}`,
-      );
-      throw new BadGatewayException("Ticketing service rejected the request");
+      const reason = `Ticketing service answered ${response.status}${problem ? `: ${problem}` : ""}`;
+      this.logger.error(reason);
+      // The ENT's nginx replaces the body of a 404 or a 5xx (proxy_intercept_errors):
+      // a refusal goes out as a 422 so that the browser gets its reason.
+      if (response.status < HttpStatus.INTERNAL_SERVER_ERROR) {
+        throw new UnprocessableEntityException(reason);
+      }
+      throw new BadGatewayException(reason);
     }
     try {
       return await response.json();

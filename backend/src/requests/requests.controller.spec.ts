@@ -4,7 +4,7 @@ import {
 } from "@edifice.io/alloregion-client-rest";
 import { PERMISSION_KEY } from "@edifice.io/edifice-nestjs-core";
 import multipart from "@fastify/multipart";
-import { ValidationPipe } from "@nestjs/common";
+import { UnprocessableEntityException, ValidationPipe } from "@nestjs/common";
 import {
   FastifyAdapter,
   NestFastifyApplication,
@@ -267,6 +267,16 @@ describe("RequestsController (multipart)", () => {
 
     expect(response.status).toBe(400);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("passes on to the browser why the Region refused the request", async () => {
+    const reason = "Ticketing service answered 422: Unprocessable Content";
+    create.mockRejectedValue(new UnprocessableEntityException(reason));
+
+    const response = await post(FIELDS);
+
+    expect(response.status).toBe(422);
+    expect((await response.json()).message).toBe(reason);
   });
 
   it.each([

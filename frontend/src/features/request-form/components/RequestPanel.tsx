@@ -1,6 +1,7 @@
 import { Alert, LoadingScreen, useToast } from "@edifice.io/react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { ErrorMessage } from "~/components/ErrorMessage";
 import { APP_CODE } from "~/config/constants";
 import {
   useCreateRequest,
@@ -17,7 +18,14 @@ export const RequestPanel = () => {
 
   if (schools.isPending) return <LoadingScreen position={false} />;
   if (schools.isError) {
-    return <Alert type="danger">{t("alloregion.request.school.error")}</Alert>;
+    return (
+      <Alert type="danger">
+        <ErrorMessage
+          text={t("alloregion.request.school.error")}
+          error={schools.error}
+        />
+      </Alert>
+    );
   }
   // The Region's service takes no request without the UAI of a school.
   if (!schools.data.length) {
@@ -35,8 +43,14 @@ export const RequestPanel = () => {
             toast.success(t("alloregion.request.success", { id }));
             navigate("/");
           },
-          onError: () =>
-            toast.error(t("alloregion.request.error"), { isDismissible: true }),
+          onError: (error) =>
+            toast.error(
+              <ErrorMessage
+                text={t("alloregion.request.error")}
+                error={error}
+              />,
+              { isDismissible: true },
+            ),
         })
       }
     />

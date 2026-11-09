@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
   ServiceUnavailableException,
+  UnprocessableEntityException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { TicketingClient, TicketRequest } from "./ticketing.client";
@@ -105,7 +106,7 @@ describe("TicketingClient", () => {
     );
   });
 
-  it("logs why the service refused a request", async () => {
+  it("logs and passes on why the service refused a request", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(
         {
@@ -118,12 +119,59 @@ describe("TicketingClient", () => {
         422,
       ),
     );
+    const reason =
+      "Ticketing service answered 422: Données invalides.; userIdEnt: This value is too long.";
 
-    await expect(createClient().createTicket(REQUEST)).rejects.toBeInstanceOf(
-      BadGatewayException,
+    const refusal = createClient().createTicket(REQUEST);
+
+    // Not a 5xx, whose body the ENT's nginx replaces.
+    await expect(refusal).rejects.toBeInstanceOf(UnprocessableEntityException);
+    await expect(refusal).rejects.toThrow(reason);
+    expect(logError).toHaveBeenCalledWith(reason);
+  });
+
+  it("says once a violation the detail repeats", async () => {
+    const violation = "photo1: L'image dépasse la taille maximale.";
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        {
+          status: 422,
+          detail: violation,
+          violations: [
+            {
+              propertyPath: "photo1",
+              title: "L'image dépasse la taille maximale.",
+            },
+          ],
+        },
+        422,
+      ),
     );
-    expect(logError).toHaveBeenCalledWith(
-      "Ticketing service answered 422: Données invalides.; userIdEnt: This value is too long.",
+
+    await expect(createClient().createTicket(REQUEST)).rejects.toThrow(
+      `Ticketing service answered 422: ${violation}`,
+    );
+  });
+
+  it("passes on the status of a refusal without problem details", async () => {
+    fetchMock.mockResolvedValue(new Response("Forbidden", { status: 403 }));
+
+    const refusal = createClient().createTicket(REQUEST);
+
+    await expect(refusal).rejects.toBeInstanceOf(UnprocessableEntityException);
+    await expect(refusal).rejects.toThrow("Ticketing service answered 403");
+  });
+
+  it("maps a failure of the service to a bad gateway, with its reason", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ status: 500, detail: "Internal error" }, 500),
+    );
+
+    const failure = createClient().createTicket(REQUEST);
+
+    await expect(failure).rejects.toBeInstanceOf(BadGatewayException);
+    await expect(failure).rejects.toThrow(
+      "Ticketing service answered 500: Internal error",
     );
   });
 

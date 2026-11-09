@@ -33,6 +33,16 @@ export class HttpError extends Error {
   }
 }
 
+// The backend says why in { message }: a sentence, or a list of them from the validation pipe.
+const messageOf = (body: unknown): string | undefined => {
+  if (typeof body !== "object" || body === null || !("message" in body)) {
+    return undefined;
+  }
+  const { message } = body;
+  if (Array.isArray(message)) return message.join("; ");
+  return typeof message === "string" && message ? message : undefined;
+};
+
 // Native fetch: odeServices.http() resolves with the error response on HTTP errors,
 // so react-query would take a refused request for a success.
 const send = async <T>(url: string, init?: RequestInit): Promise<T> => {
@@ -41,9 +51,11 @@ const send = async <T>(url: string, init?: RequestInit): Promise<T> => {
     headers: { Accept: "application/json" },
   });
   if (!response.ok) {
+    const body: unknown = await response.json().catch(() => undefined);
     throw new HttpError(
       response.status,
-      `${init?.method ?? "GET"} ${url} answered ${response.status}`,
+      messageOf(body) ??
+        `${init?.method ?? "GET"} ${url} answered ${response.status}`,
     );
   }
   return response.json();

@@ -1,5 +1,6 @@
 import { Alert, Heading, LoadingScreen } from "@edifice.io/react";
 import { useTranslation } from "react-i18next";
+import { ErrorMessage } from "~/components/ErrorMessage";
 import { APP_CODE } from "~/config/constants";
 import { useUserRequests } from "~/services/queries/request.queries";
 import { EmptyRequests } from "./EmptyRequests";
@@ -11,7 +12,14 @@ export const MyRequests = () => {
 
   if (requests.isPending) return <LoadingScreen position={false} />;
   if (requests.isError) {
-    return <Alert type="danger">{t("alloregion.requests.error")}</Alert>;
+    return (
+      <Alert type="danger">
+        <ErrorMessage
+          text={t("alloregion.requests.error")}
+          error={requests.error}
+        />
+      </Alert>
+    );
   }
   if (!requests.data.length) return <EmptyRequests />;
 

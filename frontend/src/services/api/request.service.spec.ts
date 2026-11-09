@@ -88,12 +88,34 @@ describe("requestService", () => {
         }),
     ],
     ["schools", () => requestService.schools()],
-  ])("rejects %s on an HTTP error", async (_name, call) => {
-    fetchMock.mockResolvedValue(
-      jsonResponse({ message: "Ticketing service rejected the request" }, 502),
+  ])("rejects %s with the server's reason", async (_name, call) => {
+    const reason = "Ticketing service answered 422: Unprocessable Content";
+    fetchMock.mockImplementation(async () =>
+      jsonResponse({ message: reason }, 502),
     );
 
-    await expect(call()).rejects.toThrow("answered 502");
+    await expect(call()).rejects.toThrow(reason);
     await expect(call()).rejects.toMatchObject({ status: 502 });
+  });
+
+  it("joins the reasons of a refused form", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        { message: ["title must not be blank", "uai must be a string"] },
+        400,
+      ),
+    );
+
+    await expect(requestService.list()).rejects.toThrow(
+      "title must not be blank; uai must be a string",
+    );
+  });
+
+  it("names the call and its status when the error has no reason", async () => {
+    fetchMock.mockResolvedValue(new Response("Bad Gateway", { status: 502 }));
+
+    await expect(requestService.list()).rejects.toThrow(
+      "GET /alloregion/api/requests answered 502",
+    );
   });
 });

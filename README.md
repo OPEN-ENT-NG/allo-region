@@ -49,6 +49,8 @@ Les demandes vivent dans l'API de la Région (« API ENT », en Basic Auth : `TI
 
 `statut` vaut « Demande déposée », « Demande en cours d'instruction » ou « Demande clôturée », affiché tel que la Région l'envoie : en bleu, vert et rouge (`frontend/src/features/my-requests/components/RequestStatus.tsx`), un autre statut en neutre. `suite` vaut « Acceptée », « Refusée » ou « Ne concerne pas la collectivité » et s'affiche telle quelle dans le détail.
 
+Quand un appel à la Région échoue, le backend journalise son statut, son `detail` et ses violations, puis renvoie le même texte au navigateur : en 422 quand elle refuse l'appel (4xx), en 502 quand elle est en erreur (5xx). Le nginx de l'ENT remplace en effet le corps des 404, 500, 502, 503 et 504 (`proxy_intercept_errors`), qui n'arrivent au front qu'avec leur statut. Le front l'affiche tel quel sous le message d'erreur (`frontend/src/components/ErrorMessage.tsx`).
+
 Points ouverts avec la Région :
 
 - `userIdEnt` est limité à 32 caractères alors qu'un id ENT en fait 36 : la limite est à porter à 36 ;

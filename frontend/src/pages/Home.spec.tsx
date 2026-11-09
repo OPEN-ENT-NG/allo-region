@@ -243,7 +243,9 @@ describe("Home", () => {
         followUp: null,
       },
     ]);
-    vi.mocked(requestService.get).mockRejectedValue(new Error("404"));
+    vi.mocked(requestService.get).mockRejectedValue(
+      new Error("Request not found"),
+    );
     const user = userEvent.setup();
 
     renderHome();
@@ -258,10 +260,13 @@ describe("Home", () => {
         "Impossible de récupérer le détail du signalement. Réessaie plus tard.",
       ),
     ).toBeInTheDocument();
+    expect(screen.getByText("Request not found")).toBeInTheDocument();
   });
 
-  it("tells when the requests cannot be loaded", async () => {
-    vi.mocked(requestService.list).mockRejectedValue(new Error("502"));
+  it("tells why the requests cannot be loaded", async () => {
+    vi.mocked(requestService.list).mockRejectedValue(
+      new Error("Ticketing service timed out"),
+    );
 
     renderHome();
 
@@ -270,6 +275,7 @@ describe("Home", () => {
         "Impossible de récupérer tes signalements. Réessaie plus tard.",
       ),
     ).toBeInTheDocument();
+    expect(screen.getByText("Ticketing service timed out")).toBeInTheDocument();
   });
 
   it("invites the user to make a first request", async () => {
