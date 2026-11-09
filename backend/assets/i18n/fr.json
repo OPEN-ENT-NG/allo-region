@@ -1,6 +1,9 @@
 {
   "alloregion.app.title": "Allô Région",
   "alloregion.access": "Accéder à Allô Région",
+  "alloregion.request.school.label": "Établissement concerné",
+  "alloregion.request.school.placeholder": "Sélectionner ton établissement",
+  "alloregion.request.school.error": "Impossible de récupérer tes établissements. Réessaie plus tard.",
   "alloregion.request.category.label": "Ton signalement concerne",
   "alloregion.request.category.placeholder": "Sélectionner une thématique",
   "alloregion.request.category.catering": "Restauration",

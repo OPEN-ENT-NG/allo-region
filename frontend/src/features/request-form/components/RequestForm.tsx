@@ -15,11 +15,11 @@ import { useMemo } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { APP_CODE } from "~/config/constants";
-import type { RequestPayload } from "~/services/api/request.service";
+import type { RequestPayload, School } from "~/services/api/request.service";
 import { useRequestForm } from "../hooks/useRequestForm";
 import { PHOTO_LIMITS, validatePhotos } from "../photo-rules";
 import { PhotoPicker } from "./PhotoPicker";
-import { CategorySelect } from "./CategorySelect";
+import { RequiredSelect } from "./RequiredSelect";
 
 const NOT_BLANK = /\S/;
 const SECTION_LABEL = "fw-bold fs-5";
@@ -31,18 +31,20 @@ const PHOTOS_HELP_ID = "requestPhotos-help";
 const PHOTOS_ERROR_ID = "requestPhotos-error";
 
 type RequestFormProps = {
+  schools: School[];
   isSubmitting: boolean;
   onSubmit: (payload: RequestPayload) => void;
   onCancel: () => void;
 };
 
 export const RequestForm = ({
+  schools,
   isSubmitting,
   onSubmit,
   onCancel,
 }: RequestFormProps) => {
   const { t } = useTranslation(APP_CODE);
-  const { form, submit } = useRequestForm(onSubmit);
+  const { form, submit } = useRequestForm(schools, onSubmit);
   const {
     register,
     control,
@@ -57,13 +59,30 @@ export const RequestForm = ({
       })),
     [t],
   );
+  const schoolOptions = useMemo(
+    () => schools.map(({ id, name }) => ({ value: id, label: name })),
+    [schools],
+  );
 
   return (
     <form onSubmit={submit} noValidate>
       <Flex direction="column" gap="24">
+        {schools.length > 1 && (
+          <FormControl id="requestSchool" isRequired>
+            <Label>{t("alloregion.request.school.label")}</Label>
+            <RequiredSelect
+              name="structureId"
+              control={control}
+              options={schoolOptions}
+              placeholder={t("alloregion.request.school.placeholder")}
+            />
+          </FormControl>
+        )}
+
         <FormControl id="requestCategory" isRequired>
           <Label>{t("alloregion.request.category.label")}</Label>
-          <CategorySelect
+          <RequiredSelect
+            name="category"
             control={control}
             options={categoryOptions}
             placeholder={t("alloregion.request.category.placeholder")}

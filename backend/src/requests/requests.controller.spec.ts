@@ -36,11 +36,14 @@ const toForm = (fields: Record<string, string>, photos: TestPhoto[] = []) => {
   return form;
 };
 
+const SCHOOL = { structureId: "s-a", uai: "0750001A" };
+
 const FIELDS = {
   category: "heating",
   title: "Radiateur en panne",
   description: "Salle 104",
   location: "Bâtiment B, chambre 12",
+  ...SCHOOL,
 };
 
 // The core answers 401 to a route without a permission: each one must declare the access right.
@@ -178,14 +181,26 @@ describe("RequestsController (multipart)", () => {
     const response = await post({
       category: "furniture",
       title: "Chaise cassée",
+      ...SCHOOL,
     });
 
     expect(response.status).toBe(201);
     expect(create.mock.calls[0][1]).toEqual({
       category: "furniture",
       title: "Chaise cassée",
+      ...SCHOOL,
     });
   });
+
+  it.each(["structureId", "uai"])(
+    "rejects a request without %s",
+    async (field) => {
+      const response = await post({ ...FIELDS, [field]: " " });
+
+      expect(response.status).toBe(400);
+      expect(create).not.toHaveBeenCalled();
+    },
+  );
 
   it("rejects an unknown category", async () => {
     const response = await post({ ...FIELDS, category: "travaux" });

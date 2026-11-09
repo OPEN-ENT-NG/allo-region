@@ -14,7 +14,7 @@ import {
 import { TicketingClient, TicketPhoto } from "@app/ticketing/ticketing.client";
 
 export const REQUEST_ERRORS = {
-  NO_UAI: "alloregion.request.uai.none",
+  UNKNOWN_SCHOOL: "alloregion.request.school.unknown",
 } as const;
 
 // The Region's API receives the French label of the category as thematique.
@@ -54,23 +54,19 @@ export class RequestsService {
     photos: TicketPhoto[],
   ): Promise<RequestCreatedDto> {
     if (!session?.userId) throw new UnauthorizedException();
-    // The user's UAI is their ENT externalId.
-    if (!session.externalId) {
-      throw new BadRequestException(REQUEST_ERRORS.NO_UAI);
+    const school = session.structures?.find(({ id }) => id === dto.structureId);
+    if (!school) {
+      throw new BadRequestException(REQUEST_ERRORS.UNKNOWN_SCHOOL);
     }
     const id = await this.ticketing.createTicket({
       entId: session.userId,
-      uai: session.externalId,
+      // The session holds no UAI: the browser sends the one the ENT lists with this school.
+      uai: dto.uai.trim(),
       profile: session.type ?? "",
       title: dto.title.trim(),
       theme: THEMES[dto.category],
       description: dto.description?.trim() ?? "",
-      location: [
-        ...(session.structures ?? []).map(({ name }) => name),
-        dto.location?.trim(),
-      ]
-        .filter(Boolean)
-        .join(", "),
+      location: [school.name, dto.location?.trim()].filter(Boolean).join(", "),
       photos,
     });
     return { id };

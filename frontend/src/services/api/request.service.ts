@@ -6,14 +6,21 @@ import type {
 } from "@edifice.io/alloregion-client-rest";
 
 const BASE_URL = "/alloregion/api/requests";
+const SCHOOLS_URL = "/userbook/structures";
 
 export type RequestPayload = {
   category: RequestCategory;
   title: string;
   description: string;
   location: string;
+  structureId: string;
+  uai: string;
   photos: File[];
 };
+
+export type School = { id: string; name: string; uai: string };
+
+type UserStructure = { id: string; name: string; UAI: string | null };
 
 // Carries the status: an expired session (401) sends the user to the login page.
 export class HttpError extends Error {
@@ -53,4 +60,9 @@ export const requestService = {
     for (const photo of photos) form.append("photos", photo);
     return send<RequestCreatedDto>(BASE_URL, { method: "POST", body: form });
   },
+  // The userinfo lists the UAIs as a set, in no given order: this ENT route gives each school its own.
+  schools: async (): Promise<School[]> =>
+    (await send<UserStructure[]>(SCHOOLS_URL)).flatMap(({ id, name, UAI }) =>
+      UAI ? [{ id, name, uai: UAI }] : [],
+    ),
 };

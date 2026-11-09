@@ -17,7 +17,15 @@ export const requestQueries = {
       queryKey: ["requests", "detail", id] as const,
       queryFn: () => requestService.get(id),
     }),
+  schools: () =>
+    queryOptions({
+      queryKey: ["schools", "mine"] as const,
+      queryFn: requestService.schools,
+      staleTime: Infinity,
+    }),
 };
+
+export const useUserSchools = () => useQuery(requestQueries.schools());
 
 export const useUserRequests = () => useQuery(requestQueries.mine());
 

@@ -1,6 +1,9 @@
 {
   "alloregion.app.title": "Allô Région",
   "alloregion.access": "Access Allô Région",
+  "alloregion.request.school.label": "School concerned",
+  "alloregion.request.school.placeholder": "Select your school",
+  "alloregion.request.school.error": "Your schools could not be loaded. Please try again later.",
   "alloregion.request.category.label": "Your report is about",
   "alloregion.request.category.placeholder": "Select a theme",
   "alloregion.request.category.catering": "Catering",

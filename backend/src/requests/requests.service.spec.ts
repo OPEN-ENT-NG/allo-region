@@ -4,16 +4,19 @@ import { REQUEST_ERRORS, RequestsService } from "./requests.service";
 
 const SESSION = {
   userId: "user-1",
-  externalId: "0750001A",
+  externalId: "4",
   type: "Student",
   structures: [{ id: "s-a", name: "Lycée A" }],
 };
+
+const SCHOOL_A = { structureId: "s-a", uai: " 0750001A " };
 
 const DTO = {
   category: "heating" as const,
   title: "  Radiateur en panne ",
   description: " Salle 104 ",
   location: " Bâtiment B, chambre 12 ",
+  ...SCHOOL_A,
 };
 const PHOTOS = [
   {
@@ -75,7 +78,7 @@ describe("RequestsService", () => {
     );
   });
 
-  it("sends the request with the user's ENT id, UAI, profile and school, then returns its id", async () => {
+  it("sends the request with the user's ENT id, the school's UAI, the profile and the school, then returns its id", async () => {
     const { service, createTicket } = setup();
 
     await expect(service.create(SESSION, DTO, PHOTOS)).resolves.toEqual({
@@ -99,7 +102,7 @@ describe("RequestsService", () => {
 
     await service.create(
       SESSION,
-      { category: "furniture", title: "Chaise cassée" },
+      { category: "furniture", title: "Chaise cassée", ...SCHOOL_A },
       [],
     );
 
@@ -122,7 +125,7 @@ describe("RequestsService", () => {
     );
   });
 
-  it("names every school of a user who has several", async () => {
+  it("sends the school the user chose among several, with its UAI", async () => {
     const { service, createTicket } = setup();
 
     await service.create(
@@ -133,28 +136,29 @@ describe("RequestsService", () => {
           { id: "s-b", name: "Lycée B" },
         ],
       },
-      DTO,
+      { ...DTO, structureId: "s-b", uai: "0750002B" },
       [],
     );
 
     expect(createTicket).toHaveBeenCalledWith(
       expect.objectContaining({
-        location: "Lycée A, Lycée B, Bâtiment B, chambre 12",
+        uai: "0750002B",
+        location: "Lycée B, Bâtiment B, chambre 12",
       }),
     );
   });
 
-  it("refuses a user without UAI", async () => {
+  it("refuses a school that is not the user's", async () => {
     const { service, createTicket } = setup();
 
     const result = service.create(
-      { ...SESSION, externalId: undefined },
-      DTO,
+      SESSION,
+      { ...DTO, structureId: "s-z", uai: "0759999Z" },
       [],
     );
 
     await expect(result).rejects.toBeInstanceOf(BadRequestException);
-    await expect(result).rejects.toThrow(REQUEST_ERRORS.NO_UAI);
+    await expect(result).rejects.toThrow(REQUEST_ERRORS.UNKNOWN_SCHOOL);
     expect(createTicket).not.toHaveBeenCalled();
   });
 });

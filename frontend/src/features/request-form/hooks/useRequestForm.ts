@@ -1,9 +1,10 @@
 import type { RequestCategory } from "@edifice.io/alloregion-client-rest";
 import type { SingleAttachmentType } from "@edifice.io/react";
 import { useForm } from "react-hook-form";
-import type { RequestPayload } from "~/services/api/request.service";
+import type { RequestPayload, School } from "~/services/api/request.service";
 
 export type RequestFormValues = {
+  structureId: string;
   category: RequestCategory | "";
   title: string;
   description: string;
@@ -11,10 +12,14 @@ export type RequestFormValues = {
   photos: SingleAttachmentType[];
 };
 
-export const useRequestForm = (onSubmit: (payload: RequestPayload) => void) => {
+export const useRequestForm = (
+  schools: School[],
+  onSubmit: (payload: RequestPayload) => void,
+) => {
   const form = useForm<RequestFormValues>({
     mode: "onChange",
     defaultValues: {
+      structureId: schools.length === 1 ? schools[0].id : "",
       category: "",
       title: "",
       description: "",
@@ -24,14 +29,17 @@ export const useRequestForm = (onSubmit: (payload: RequestPayload) => void) => {
   });
 
   const submit = form.handleSubmit(
-    ({ category, title, description, location, photos }) => {
-      // Already enforced by the required rule: narrows the type for the payload.
-      if (!category) return;
+    ({ structureId, category, title, description, location, photos }) => {
+      const school = schools.find(({ id }) => id === structureId);
+      // Already enforced by the required rules: narrows the types for the payload.
+      if (!category || !school) return;
       onSubmit({
         category,
         title: title.trim(),
         description,
         location,
+        structureId: school.id,
+        uai: school.uai,
         photos: photos.map(({ file }) => file),
       });
     },

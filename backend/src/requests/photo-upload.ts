@@ -8,8 +8,8 @@ export const PHOTOS_FIELD = "photos";
 export const PHOTO_TYPE_ERROR = "alloregion.request.photos.error.type";
 
 const ACCEPTED_TYPES = new Set<string>(REQUEST_CONSTRAINTS.photoMimeTypes);
-// category, title, description and location.
-const TEXT_FIELDS = 4;
+// category, title, description, location, structureId and uai.
+const TEXT_FIELDS = 6;
 
 // Limits are applied while parsing, so an oversized photo is rejected before being fully buffered.
 export const PHOTO_UPLOAD_OPTIONS: MulterOptions = {

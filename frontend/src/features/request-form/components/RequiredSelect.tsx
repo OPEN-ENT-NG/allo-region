@@ -2,19 +2,21 @@ import { type OptionsType, Select } from "@edifice.io/react";
 import { type Control, Controller } from "react-hook-form";
 import type { RequestFormValues } from "../hooks/useRequestForm";
 
-type CategorySelectProps = {
+type RequiredSelectProps = {
+  name: "category" | "structureId";
   control: Control<RequestFormValues>;
   options: OptionsType[];
   placeholder: string;
 };
 
-export const CategorySelect = ({
+export const RequiredSelect = ({
+  name,
   control,
   options,
   placeholder,
-}: CategorySelectProps) => (
+}: RequiredSelectProps) => (
   <Controller
-    name="category"
+    name={name}
     control={control}
     rules={{ required: true }}
     render={({ field }) => (

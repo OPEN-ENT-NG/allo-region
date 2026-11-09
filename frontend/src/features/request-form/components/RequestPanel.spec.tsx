@@ -7,7 +7,7 @@ import { requestService } from "~/services/api/request.service";
 import { RequestPanel } from "./RequestPanel";
 
 vi.mock("~/services/api/request.service", () => ({
-  requestService: { create: vi.fn() },
+  requestService: { create: vi.fn(), schools: vi.fn() },
 }));
 
 // The toaster needs matchMedia, which jsdom lacks: the messages are read from a double.
@@ -17,19 +17,19 @@ vi.mock("@edifice.io/react", async (importOriginal) => ({
   useToast: () => toast,
 }));
 
-const STUDENT = { externalId: "0750001A" };
+const LYCEE_A = { id: "s-a", name: "Lycée A", uai: "0750001A" };
+const LYCEE_B = { id: "s-b", name: "Lycée B", uai: "0750002B" };
 
 const SUBMIT = { name: "Transmettre le signalement" };
 
 const renderPanel = (
-  user: { externalId?: string } = STUDENT,
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   }),
 ) =>
   render(
     <QueryClientProvider client={queryClient}>
-      <EdificeClientTestProvider user={user}>
+      <EdificeClientTestProvider>
         <MemoryRouter initialEntries={["/new"]}>
           <Routes>
             <Route path="/" element={<p>Tes signalements</p>} />
@@ -39,6 +39,12 @@ const renderPanel = (
       </EdificeClientTestProvider>
     </QueryClientProvider>,
   );
+
+// The form shows once the user's schools are read.
+const renderForm = async (queryClient?: QueryClient) => {
+  renderPanel(queryClient);
+  await screen.findByRole("button", SUBMIT);
+};
 
 // The Select trigger is a combobox named by nothing but its text; its options render once it is open.
 const choose = async (
@@ -69,20 +75,34 @@ describe("RequestPanel", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.mocked(requestService.create).mockResolvedValue({ id: 42 });
+    vi.mocked(requestService.schools).mockResolvedValue([LYCEE_A]);
   });
 
-  it("explains that no request can be sent without a UAI", () => {
-    renderPanel({});
+  it("explains that no request can be sent without the UAI of a school", async () => {
+    vi.mocked(requestService.schools).mockResolvedValue([]);
+    renderPanel();
 
     expect(
-      screen.getByText(/Aucun établissement exploitable/),
+      await screen.findByText(/Aucun établissement exploitable/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", SUBMIT)).not.toBeInTheDocument();
+  });
+
+  it("says so when the user's schools cannot be read", async () => {
+    vi.mocked(requestService.schools).mockRejectedValue(new Error("502"));
+    renderPanel();
+
+    expect(
+      await screen.findByText(
+        "Impossible de récupérer tes établissements. Réessaie plus tard.",
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", SUBMIT)).not.toBeInTheDocument();
   });
 
   it("offers the Region's categories", async () => {
     const user = userEvent.setup();
-    renderPanel();
+    await renderForm();
 
     await user.click(screen.getByText("Sélectionner une thématique"));
 
@@ -104,21 +124,24 @@ describe("RequestPanel", () => {
   });
 
   it("tells what follows a report", async () => {
-    renderPanel();
+    await renderForm();
 
     expect(
-      await screen.findByText(
+      screen.getByText(
         "Une intervention adaptée à la situation sera mise en place.",
       ),
     ).toBeInTheDocument();
   });
 
-  it("sends the category, title and detail, then goes back to the refreshed list", async () => {
+  it("sends the report with the UAI of the user's only school, then goes back to the refreshed list", async () => {
     const user = userEvent.setup();
     const queryClient = new QueryClient();
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
-    renderPanel(STUDENT, queryClient);
+    await renderForm(queryClient);
 
+    expect(
+      screen.queryByText("Sélectionner ton établissement"),
+    ).not.toBeInTheDocument();
     await choose(
       user,
       "Sélectionner une thématique",
@@ -147,6 +170,8 @@ describe("RequestPanel", () => {
       title: "Radiateur en panne",
       description: "Salle 104",
       location: "Bâtiment B, chambre 12",
+      structureId: "s-a",
+      uai: "0750001A",
       photos: [],
     });
     expect(invalidate).toHaveBeenCalledWith({
@@ -154,10 +179,26 @@ describe("RequestPanel", () => {
     });
   });
 
+  it("asks a user with several schools which one is meant, and sends its UAI", async () => {
+    vi.mocked(requestService.schools).mockResolvedValue([LYCEE_A, LYCEE_B]);
+    const user = userEvent.setup();
+    await renderForm();
+
+    await fillReport(user);
+    expect(screen.getByRole("button", SUBMIT)).toBeDisabled();
+    await choose(user, "Sélectionner ton établissement", "Lycée B");
+    await user.click(screen.getByRole("button", SUBMIT));
+
+    expect(vi.mocked(requestService.create).mock.calls[0][0]).toMatchObject({
+      structureId: "s-b",
+      uai: "0750002B",
+    });
+  });
+
   it("keeps the report and says so when it could not be sent", async () => {
     vi.mocked(requestService.create).mockRejectedValue(new Error("502"));
     const user = userEvent.setup();
-    renderPanel();
+    await renderForm();
 
     await fillReport(user);
     await user.click(screen.getByRole("button", SUBMIT));
@@ -183,7 +224,7 @@ describe("RequestPanel", () => {
       }),
     );
     const user = userEvent.setup();
-    renderPanel();
+    await renderForm();
 
     await fillReport(user);
     await user.click(screen.getByRole("button", SUBMIT));
@@ -214,7 +255,7 @@ describe("RequestPanel", () => {
     ],
   ])("refuses %s before sending", async (_case, files, message) => {
     const user = userEvent.setup({ applyAccept: false });
-    renderPanel();
+    await renderForm();
 
     await fillReport(user);
     await user.upload(screen.getByTestId("photo-input"), files);
@@ -225,7 +266,7 @@ describe("RequestPanel", () => {
 
   it("waits for a category, the detail being optional", async () => {
     const user = userEvent.setup();
-    renderPanel();
+    await renderForm();
 
     await user.type(
       screen.getByLabelText(/Titre du signalement/),
@@ -242,8 +283,8 @@ describe("RequestPanel", () => {
     });
   });
 
-  it("asks where in the school the problem is", () => {
-    renderPanel();
+  it("asks where in the school the problem is", async () => {
+    await renderForm();
 
     const location = screen.getByLabelText("Localisation");
     expect(location).toHaveAttribute("maxLength", "50");
@@ -252,8 +293,8 @@ describe("RequestPanel", () => {
     );
   });
 
-  it("keeps the detail within what the Region's service accepts", () => {
-    renderPanel();
+  it("keeps the detail within what the Region's service accepts", async () => {
+    await renderForm();
 
     const detail = screen.getByLabelText("Détail du signalement :");
     expect(detail).toHaveAttribute("maxLength", "255");
@@ -262,8 +303,8 @@ describe("RequestPanel", () => {
     );
   });
 
-  it("names the photos group and describes its limits", () => {
-    renderPanel();
+  it("names the photos group and describes its limits", async () => {
+    await renderForm();
 
     const group = screen.getByRole("group", { name: "Joindre une photo :" });
     expect(
@@ -273,7 +314,7 @@ describe("RequestPanel", () => {
 
   it("attaches up to three photos", async () => {
     const user = userEvent.setup();
-    renderPanel();
+    await renderForm();
 
     const input = screen.getByTestId("photo-input");
     expect(input).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");

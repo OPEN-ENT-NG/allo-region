@@ -56,6 +56,20 @@ export class CreateRequestDto {
   @IsString()
   @MaxLength(REQUEST_CONSTRAINTS.locationMaxLength)
   location?: string;
+
+  @ApiProperty({
+    description: "ENT id of the school the request is about, one of the user's",
+  })
+  @IsString()
+  @Matches(NOT_BLANK)
+  structureId: string;
+
+  @ApiProperty({
+    description: "UAI of that school, as the ENT lists it among the user's",
+  })
+  @IsString()
+  @Matches(NOT_BLANK)
+  uai: string;
 }
 
 export class CreateRequestFormDto extends CreateRequestDto {
