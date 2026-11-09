@@ -23,7 +23,6 @@ export type TicketRequest = {
   title: string;
   theme: string;
   description: string;
-  // Name of the user's school.
   location: string;
   photos: TicketPhoto[];
 };

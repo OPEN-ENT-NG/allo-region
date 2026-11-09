@@ -21,12 +21,6 @@ pipeline {
         }
       }
     }
-    /*
-    stage('Init') {
-      steps {
-        sh 'edifice init && true'
-      }
-    }*/
     stage('Build image') {
       steps {
         sh 'edifice image --archs=linux/amd64 --force'

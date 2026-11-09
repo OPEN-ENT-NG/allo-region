@@ -1,12 +1,7 @@
 /// <reference types="vitest/config" />
 import react from "@vitejs/plugin-react";
-import { resolve } from "node:path";
 import { defineConfig, loadEnv, ProxyOptions } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
-import {
-  hashEdificeBootstrap,
-  queryHashVersion,
-} from "./plugins/vite-plugin-edifice";
 
 export default ({ mode }: { mode: string }) => {
   const envFile = loadEnv(mode, process.cwd());
@@ -43,7 +38,6 @@ export default ({ mode }: { mode: string }) => {
         autoRewrite: true,
       };
 
-  // The application is not deployed on any recette yet: its routes go to the local backend.
   const backendProxy: ProxyOptions = {
     target: envs.VITE_ALLOREGION_BACKEND || "http://localhost:3004",
     changeOrigin: false,
@@ -53,14 +47,6 @@ export default ({ mode }: { mode: string }) => {
     base: mode === "production" ? "/alloregion" : "",
     root: __dirname,
     cacheDir: "./node_modules/.vite/alloregion",
-    resolve: {
-      alias: {
-        "@images": resolve(
-          __dirname,
-          "node_modules/@edifice.io/bootstrap/dist/images",
-        ),
-      },
-    },
 
     server: {
       fs: {
@@ -78,9 +64,6 @@ export default ({ mode }: { mode: string }) => {
         "^/(?=theme|locale|i18n|skin)": proxyObj,
         "^/(?=auth|appregistry|archive|cas|userbook|directory|communication|conversation|portal|session|timeline|workspace|infra|blog|collaborativewall|mindmap|pad|scrapbook|timelinegenerator|xiti|analyticsConf|explorer|wiki|collaborativeeditor)":
           proxyObj,
-        "/xiti": proxyObj,
-        "/analyticsConf": proxyObj,
-        "/wiki": proxyObj,
         "/audience": proxyObj,
         "/alloregion": backendProxy,
         "/resources-applications": proxyObj,
@@ -97,13 +80,7 @@ export default ({ mode }: { mode: string }) => {
       host: "localhost",
     },
 
-    plugins: [
-      react(),
-      tsconfigPaths(),
-      hashEdificeBootstrap({
-        hash: queryHashVersion,
-      }),
-    ],
+    plugins: [react(), tsconfigPaths()],
 
     build: {
       outDir: "dist",

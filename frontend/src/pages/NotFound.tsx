@@ -1,11 +1,9 @@
 import { Button, Heading, Layout } from "@edifice.io/react";
 import { t } from "i18next";
-import { useNavigate, useRouteError } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export const NotFound = () => {
-  const error = useRouteError();
   const navigate = useNavigate();
-  console.error(error);
 
   return (
     <Layout>

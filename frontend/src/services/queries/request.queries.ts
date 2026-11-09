@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { requestService } from "~/services/api/request.service";
 
-export const requestQueries = {
+const requestQueries = {
   mine: () =>
     queryOptions({
       queryKey: ["requests", "mine"] as const,

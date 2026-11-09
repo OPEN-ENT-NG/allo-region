@@ -6,7 +6,7 @@ import {
 import type { ReactNode } from "react";
 
 // Partial doubles: components under test only read these fields of the app, the user and the client context.
-export const TEST_APP = {
+const TEST_APP = {
   name: "AlloRegion",
   displayName: "Allô Région",
   address: "/alloregion",

@@ -21,8 +21,7 @@
     "noFallthroughCasesInSwitch": true,
 
     "paths": {
-      "~/*": ["./src/*"],
-      "@images/*": ["./node_modules/@edifice.io/bootstrap/dist/images/*"]
+      "~/*": ["./src/*"]
     },
     "types": ["vite/client", "vitest/globals", "vitest/importMeta", "vitest"]
   },

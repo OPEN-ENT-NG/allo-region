@@ -41,9 +41,6 @@
     "prepare": "[ \"$HUSKY\" = \"0\" ] || husky",
     "prune:prod": "pnpm -r prune:prod && CI=true NPM_CONFIG_IGNORE_SCRIPTS=true pnpm prune --prod --production --loglevel verbose",
     "docs:swagger:pdf": "pnpm --filter '*-backend' docs:pdf --host=${SWAGGER_HOST:-127.0.0.1} --port=${SWAGGER_PORT:-3004}",
-    "docs:uml:generate": "rm -rf ./docs/output && docker compose run --rm plantuml -tsvg /workspace/docs/uml/**/* -o /workspace/docs/output",
-    "docs:uml:generate:macos": "rm -rf ./docs/output/* && plantuml -tsvg ./docs/uml/**/* -o ${PWD}/docs/output/",
-    "docs:uml:install:macos": "brew install plantuml",
     "publish": "X_DOCKER_NPM_TOKEN=${NPM_TOKEN} edifice publish --dry-run=false --debug",
     "publish:client-rest": "pnpm --filter *-client-rest run publish:all",
     "copy:static": "rm -rf ./backend/public/* && mkdir -p ./backend/public/ && cp -R ./frontend/dist/*.html ./backend/public/ && cp -R ./frontend/dist/public/* ./backend/public/"

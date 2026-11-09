@@ -216,7 +216,6 @@ const showDemande = (id: number, url: URL, response: ServerResponse) => {
   reply(response, 200, demande);
 };
 
-// Id of /lyceen/v1/demandes/{id}, if the path is that one.
 const demandeId = (pathname: string): number | undefined => {
   const id = pathname.slice(requestsPath.length + 1);
   return pathname.startsWith(`${requestsPath}/`) && /^\d+$/.test(id)

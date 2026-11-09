@@ -67,7 +67,7 @@ Les établissements de la recette locale ont des UAI fictifs (Emile ZOLA : `0123
 
 Les migrations sont des scripts SQL (`backend/sql/NN-nom.sql` et `NN-rollback.sql`) exécutés au démarrage par les classes `backend/src/migrations/MigrationNN.ts`. `02-apps-user.sql` accorde au rôle `apps` les droits sur le schéma, objets des migrations suivantes compris.
 
-Le schéma `alloregion` est vide : la migration 04 supprime la table `ticket` des premières versions. Le socle garde la connexion pour les migrations et le contrôle de santé.
+Le schéma `alloregion` est vide. Le socle garde la connexion pour les migrations et le contrôle de santé. Les migrations 03 et 04 des premières versions (création puis suppression de la table `ticket`) ont été retirées : une base qui les a déjà passées les garde dans sa table de suivi, ce qui ne gêne pas les suivantes.
 
 ## Droits
 

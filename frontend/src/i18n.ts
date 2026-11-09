@@ -17,9 +17,6 @@ i18n
         });
         return urls;
       },
-      parse: function (data: string) {
-        return JSON.parse(data);
-      },
     },
     defaultNS: "common",
     ns: ["common", APP_CODE],
@@ -30,7 +27,6 @@ i18n
       prefix: "[[",
       suffix: "]]",
     },
-    debug: false,
   });
 
 export default i18n;
