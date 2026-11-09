@@ -1,6 +1,6 @@
 {
   "name": "@edifice.io/alloregion-backend",
-  "version": "1.0.2",
+  "version": "1.0.2-develop.0",
   "description": "",
   "author": "Edifice",
   "private": true,
@@ -32,8 +32,8 @@
   },
   "dependencies": {
     "@edifice.io/alloregion-client-rest": "workspace:*",
-    "@edifice.io/edifice-ent-client": "6.16.10",
-    "@edifice.io/edifice-nestjs-core": "1.0.6",
+    "@edifice.io/edifice-ent-client": "develop",
+    "@edifice.io/edifice-nestjs-core": "develop",
     "@elastic/ecs-pino-format": "1.5.0",
     "@fastify/middie": "9.3.2",
     "@fastify/multipart": "10.0.0",
