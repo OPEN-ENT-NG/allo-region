@@ -68,7 +68,6 @@ type ReceivedTicket = {
 };
 
 const REQUESTS_PATH = "/lyceen/v1/demandes";
-const LOCATION_MAX_LENGTH = 128;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -240,7 +239,7 @@ export class TicketingClient {
       titre: title,
       thematique: theme,
       description,
-      localisation: location.slice(0, LOCATION_MAX_LENGTH),
+      localisation: location,
       photo1,
       photo2,
       photo3,

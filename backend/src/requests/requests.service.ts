@@ -54,8 +54,7 @@ export class RequestsService {
     photos: TicketPhoto[],
   ): Promise<RequestCreatedDto> {
     if (!session?.userId) throw new UnauthorizedException();
-    const school = session.structures?.find(({ id }) => id === dto.structureId);
-    if (!school) {
+    if (!session.structures?.some(({ id }) => id === dto.structureId)) {
       throw new BadRequestException(REQUEST_ERRORS.UNKNOWN_SCHOOL);
     }
     const id = await this.ticketing.createTicket({
@@ -66,7 +65,7 @@ export class RequestsService {
       title: dto.title.trim(),
       theme: THEMES[dto.category],
       description: dto.description?.trim() ?? "",
-      location: [school.name, dto.location?.trim()].filter(Boolean).join(", "),
+      location: dto.location?.trim() ?? "",
       photos,
     });
     return { id };

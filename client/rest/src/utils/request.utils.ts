@@ -1,6 +1,6 @@
 // Shared by the backend validation and the frontend form so both sides enforce the same limits.
 // The description length and the photo types are those of the Region's API.
-// The location the user gives follows their school's name within the Region's 128 characters.
+// The location is the user's own, within the Region's 128 characters.
 export const REQUEST_CONSTRAINTS = {
   titleMaxLength: 80,
   descriptionMaxLength: 255,

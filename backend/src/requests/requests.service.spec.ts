@@ -92,12 +92,12 @@ describe("RequestsService", () => {
       title: "Radiateur en panne",
       theme: "Chauffage / Rafraîchissement",
       description: "Salle 104",
-      location: "Lycée A, Bâtiment B, chambre 12",
+      location: "Bâtiment B, chambre 12",
       photos: PHOTOS,
     });
   });
 
-  it("sends an empty detail, and the school alone as location, when the user gave neither", async () => {
+  it("sends an empty detail and an empty location when the user gave neither", async () => {
     const { service, createTicket } = setup();
 
     await service.create(
@@ -110,7 +110,7 @@ describe("RequestsService", () => {
       expect.objectContaining({
         theme: "Mobilier / Equipement",
         description: "",
-        location: "Lycée A",
+        location: "",
       }),
     );
   });
@@ -121,7 +121,7 @@ describe("RequestsService", () => {
     await service.create(SESSION, { ...DTO, location: "   " }, []);
 
     expect(createTicket).toHaveBeenCalledWith(
-      expect.objectContaining({ location: "Lycée A" }),
+      expect.objectContaining({ location: "" }),
     );
   });
 
@@ -143,7 +143,7 @@ describe("RequestsService", () => {
     expect(createTicket).toHaveBeenCalledWith(
       expect.objectContaining({
         uai: "0750002B",
-        location: "Lycée B, Bâtiment B, chambre 12",
+        location: "Bâtiment B, chambre 12",
       }),
     );
   });

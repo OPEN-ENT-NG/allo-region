@@ -93,19 +93,6 @@ describe("TicketingClient", () => {
     });
   });
 
-  it("cuts a school name longer than the service accepts", async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ id: 42 }, 201));
-
-    await createClient().createTicket({
-      ...REQUEST,
-      location: "x".repeat(200),
-    });
-
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).localisation).toBe(
-      "x".repeat(128),
-    );
-  });
-
   it("logs and passes on why the service refused a request", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(
