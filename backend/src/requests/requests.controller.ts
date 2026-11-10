@@ -7,7 +7,10 @@ import {
   UserRequestDto,
   WORKFLOW_RIGHTS,
 } from "@edifice.io/alloregion-client-rest";
-import { RequirePermission } from "@edifice.io/edifice-nestjs-core";
+import {
+  EventService,
+  RequirePermission,
+} from "@edifice.io/edifice-nestjs-core";
 import { File, FilesInterceptor } from "@nest-lab/fastify-multer";
 import {
   Body,
@@ -37,10 +40,17 @@ import {
 } from "./photo-upload";
 import { RequestsService } from "./requests.service";
 
+// Resource type of the CREATE events, named after the application as in the sister apps.
+const RESOURCE_TYPE = "alloregion";
+
+// The ACCESS event is the core's: it records one each time it serves the front.
 @ApiTags("requests")
 @Controller("api/requests")
 export class RequestsController {
-  constructor(private readonly requestsService: RequestsService) {}
+  constructor(
+    private readonly requestsService: RequestsService,
+    private readonly eventService: EventService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -81,11 +91,13 @@ export class RequestsController {
     ),
   )
   @RequirePermission(WORKFLOW_RIGHTS.ALLO_REGION_ACCESS)
-  create(
+  async create(
     @Body() dto: CreateRequestDto,
     @UploadedFiles() photos: File[] | undefined,
     @Req() request: FastifyRequest,
   ): Promise<RequestCreatedDto> {
+    // Each report sent counts, whether the Region takes it or not.
+    await this.eventService.createCreateEvent(request, RESOURCE_TYPE);
     return this.requestsService.create(
       request.raw.entSession,
       dto,

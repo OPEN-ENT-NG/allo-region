@@ -75,6 +75,10 @@ Le schéma `alloregion` est vide. Le socle garde la connexion pour les migration
 
 `client/rest/src/utils/rights.utils.ts` déclare `WORKFLOW_RIGHTS.ALLO_REGION_ACCESS` (`alloregion.access`). Le droit n'est enregistré dans l'ENT qu'une fois utilisé par un `@RequirePermission` de contrôleur. Il faut ensuite l'attribuer à un rôle dans la console d'administration pour accéder au front.
 
+## Statistiques
+
+Le socle enregistre un événement `ACCESS` dans l'ENT chaque fois qu'il sert le front. Chaque signalement envoyé enregistre un événement `CREATE` (type de ressource `alloregion`), que la Région l'accepte ou non (`backend/src/requests/requests.controller.ts`). L'ENT les range dans la collection MongoDB `events` (champs `event-type`, `module` = `AlloRegion`, `date` en millisecondes).
+
 ## Qualité
 
 ```sh

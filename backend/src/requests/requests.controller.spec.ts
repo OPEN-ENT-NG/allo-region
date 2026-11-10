@@ -2,7 +2,7 @@ import {
   REQUEST_CONSTRAINTS,
   WORKFLOW_RIGHTS,
 } from "@edifice.io/alloregion-client-rest";
-import { PERMISSION_KEY } from "@edifice.io/edifice-nestjs-core";
+import { EventService, PERMISSION_KEY } from "@edifice.io/edifice-nestjs-core";
 import multipart from "@fastify/multipart";
 import { UnprocessableEntityException, ValidationPipe } from "@nestjs/common";
 import {
@@ -67,6 +67,7 @@ describe("RequestsController (multipart)", () => {
   const create = jest.fn();
   const list = jest.fn();
   const get = jest.fn();
+  const createCreateEvent = jest.fn();
 
   // A real HTTP server: fastify.inject() loads ESM-only dependencies that Jest cannot require.
   const post = (fields: Record<string, string>, photos?: TestPhoto[]) =>
@@ -83,6 +84,7 @@ describe("RequestsController (multipart)", () => {
           provide: RequestsService,
           useValue: { create, list, get },
         },
+        { provide: EventService, useValue: { createCreateEvent } },
       ],
     }).compile();
     app = moduleRef.createNestApplication<NestFastifyApplication>(
@@ -113,6 +115,7 @@ describe("RequestsController (multipart)", () => {
   beforeEach(() => {
     create.mockReset().mockResolvedValue({ id: 1 });
     get.mockReset();
+    createCreateEvent.mockReset().mockResolvedValue(undefined);
   });
 
   it("lists the requests of the current user", async () => {
@@ -267,6 +270,26 @@ describe("RequestsController (multipart)", () => {
 
     expect(response.status).toBe(400);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("records a creation event for each report sent, even one the Region refuses", async () => {
+    create.mockRejectedValue(
+      new UnprocessableEntityException("Ticketing service answered 422"),
+    );
+
+    await post(FIELDS);
+
+    expect(createCreateEvent).toHaveBeenCalledTimes(1);
+    expect(createCreateEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      "alloregion",
+    );
+  });
+
+  it("records no creation event for a form refused before sending", async () => {
+    await post({ ...FIELDS, title: " " });
+
+    expect(createCreateEvent).not.toHaveBeenCalled();
   });
 
   it("passes on to the browser why the Region refused the request", async () => {
