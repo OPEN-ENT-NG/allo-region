@@ -26,7 +26,7 @@
   color: color-mix(in srgb, var(--color-support-info-700) 75%, black);
 }
 
-/* Keeps the line breaks the user typed in the detail. */
+/* Keeps the line breaks of the texts shown in the detail. */
 .request-detail-text {
   white-space: pre-wrap;
 }

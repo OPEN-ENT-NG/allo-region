@@ -49,6 +49,12 @@ export const RequestDetailFields = ({ detail }: RequestDetailFieldsProps) => {
       value: dateOrPending(detail.closedAt),
     },
     { label: t("alloregion.request.detail.followUp"), value: detail.followUp },
+    {
+      label: t("alloregion.request.detail.comment"),
+      value: detail.comment && (
+        <span className="request-detail-text">{detail.comment}</span>
+      ),
+    },
   ];
 
   return (

@@ -148,6 +148,7 @@ describe("Home", () => {
       description: "Salle 104,\ndepuis lundi",
       processingStartedAt: "2026-10-28T08:30:00.000Z",
       closedAt: "2026-10-30T16:00:00.000Z",
+      comment: "Radiateur remplacé,\nmerci du signalement",
       photos: ["data:image/png;base64,iVBORw0KGgo="],
     });
     const user = userEvent.setup();
@@ -185,6 +186,12 @@ describe("Home", () => {
     expect(modal.getByText("Suite donnée").nextSibling).toHaveTextContent(
       "Acceptée",
     );
+    expect(
+      modal.getByText(/^Radiateur remplacé,\s+merci du signalement$/),
+    ).toHaveClass("request-detail-text");
+    expect(
+      modal.getByText("Réponse de la Région").nextSibling,
+    ).toHaveTextContent(/^Radiateur remplacé,\s+merci du signalement$/);
 
     await user.keyboard("{Escape}");
 
@@ -214,6 +221,7 @@ describe("Home", () => {
       description: null,
       processingStartedAt: null,
       closedAt: null,
+      comment: null,
       photos: [photo, photo],
     });
     const user = userEvent.setup();

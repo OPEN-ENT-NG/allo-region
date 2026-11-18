@@ -333,12 +333,13 @@ describe("TicketingClient", () => {
       dateAnalyse: "2026-10-28T08:30:00+01:00",
       dateCloture: "2026-10-30T17:00:00+01:00",
       suite: "Acceptée",
+      commentaireLyceen: "Radiateur remplacé,\nmerci du signalement",
       photo1: JPEG,
       photo2: PNG,
       photo3: WEBP,
     };
 
-    it("reads one request of the user with its follow-up and photos", async () => {
+    it("reads one request of the user with its follow-up, the Region's comment and photos", async () => {
       fetchMock.mockResolvedValue(jsonResponse(DEMANDE));
 
       await expect(createClient().getTicket("user 1/2", 7)).resolves.toEqual({
@@ -351,6 +352,7 @@ describe("TicketingClient", () => {
         description: "Salle 104,\ndepuis lundi",
         processingStartedAt: "2026-10-28T08:30:00+01:00",
         closedAt: "2026-10-30T17:00:00+01:00",
+        comment: "Radiateur remplacé,\nmerci du signalement",
         photos: [
           `data:image/jpeg;base64,${JPEG}`,
           `data:image/png;base64,${PNG}`,
@@ -362,6 +364,19 @@ describe("TicketingClient", () => {
       expect(init.method).toBe("GET");
       expect(init.headers.Authorization).toBe(AUTHORIZATION);
     });
+
+    it.each([undefined, null, "  "])(
+      "gives no comment when the Region's is %p",
+      async (commentaireLyceen) => {
+        fetchMock.mockResolvedValue(
+          jsonResponse({ ...DEMANDE, commentaireLyceen }),
+        );
+
+        const ticket = await createClient().getTicket("user-1", 7);
+
+        expect(ticket.comment).toBeNull();
+      },
+    );
 
     it("leaves out a photo that is not a JPEG, PNG or WebP image", async () => {
       const svg = Buffer.from("<svg onload='alert(1)'/>").toString("base64");

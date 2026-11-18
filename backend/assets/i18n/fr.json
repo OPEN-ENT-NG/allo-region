@@ -44,6 +44,7 @@
   "alloregion.request.detail.closed": "Clôture",
   "alloregion.request.detail.pending": "Pas encore",
   "alloregion.request.detail.followUp": "Suite donnée",
+  "alloregion.request.detail.comment": "Réponse de la Région",
   "alloregion.request.detail.error": "Impossible de récupérer le détail du signalement. Réessaie plus tard.",
   "alloregion.requests.title": "Tes signalements",
   "alloregion.requests.new": "Faire un signalement",

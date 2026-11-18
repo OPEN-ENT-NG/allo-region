@@ -150,6 +150,13 @@ export class UserRequestDetailDto extends UserRequestDto {
   closedAt: string | null;
 
   @ApiProperty({
+    description: "Comment the Region left for the user",
+    type: String,
+    nullable: true,
+  })
+  comment: string | null;
+
+  @ApiProperty({
     description: "Photos of the request, as data URLs (JPEG, PNG or WebP)",
     type: String,
     isArray: true,

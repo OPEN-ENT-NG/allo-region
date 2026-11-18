@@ -41,6 +41,7 @@ export type TicketDetail = Ticket & {
   description: string | null;
   processingStartedAt: string | null;
   closedAt: string | null;
+  comment: string | null;
   // Data URLs.
   photos: string[];
 };
@@ -62,6 +63,7 @@ type ReceivedTicket = {
   dateAnalyse?: unknown;
   dateCloture?: unknown;
   suite?: unknown;
+  commentaireLyceen?: unknown;
   photo1?: unknown;
   photo2?: unknown;
   photo3?: unknown;
@@ -122,7 +124,8 @@ const describeProblem = (body: unknown): string => {
 //   (« Demande déposée », « Demande en cours d'instruction », « Demande clôturée ») and suite
 //   (« Acceptée », « Refusée », « Ne concerne pas la collectivité »);
 // - GET {url}/lyceen/v1/demandes/{id}?userIdEnt=: one of them, with dateAnalyse (processing started),
-//   dateCloture (closed) and its photos; 404 when it belongs to another user.
+//   dateCloture (closed), commentaireLyceen (the Region's comment for the user) and its photos;
+//   404 when it belongs to another user.
 @Injectable()
 export class TicketingClient {
   private readonly logger = new Logger(TicketingClient.name);
@@ -194,6 +197,7 @@ export class TicketingClient {
       description: textOrNull(body.description),
       processingStartedAt: textOrNull(body.dateAnalyse),
       closedAt: textOrNull(body.dateCloture),
+      comment: textOrNull(body.commentaireLyceen),
       photos: [body.photo1, body.photo2, body.photo3].flatMap((photo) =>
         this.toPhotoUrl(photo),
       ),

@@ -1,6 +1,7 @@
 // Local stand-in for the Region's API: checks Basic auth and the JSON body like the real service,
 // logs what it received and keeps its requests across restarts in the system temp directory.
-// The file is read again on each call: edit statut, suite, dateAnalyse or dateCloture there to move a request on.
+// The file is read again on each call: edit statut, suite, dateAnalyse, dateCloture or commentaireLyceen there
+// to move a request on.
 // Never part of the image (outside src/).
 import { readFileSync, writeFileSync } from "node:fs";
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
@@ -32,6 +33,7 @@ type Progress = {
   dateAnalyse: string | null;
   dateCloture: string | null;
   suite: string | null;
+  commentaireLyceen: string | null;
 };
 type Demande = { id: number; createdAt: string } & Record<TextField, string> &
   Record<PhotoField, string | null> &
@@ -45,6 +47,7 @@ const NEW_PROGRESS: Progress = {
   dateAnalyse: null,
   dateCloture: null,
   suite: null,
+  commentaireLyceen: null,
 };
 
 const baseUrl = new URL(

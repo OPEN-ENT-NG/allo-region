@@ -44,6 +44,7 @@
   "alloregion.request.detail.closed": "Closed",
   "alloregion.request.detail.pending": "Not yet",
   "alloregion.request.detail.followUp": "Follow-up",
+  "alloregion.request.detail.comment": "Reply from the Region",
   "alloregion.request.detail.error": "The detail of the report could not be loaded. Please try again later.",
   "alloregion.requests.title": "Your reports",
   "alloregion.requests.new": "Report an issue",
