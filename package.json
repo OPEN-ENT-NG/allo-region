@@ -1,6 +1,6 @@
 {
   "name": "@edifice.io/alloregion",
-  "version": "1.0.3-develop.0",
+  "version": "1.0.4",
   "private": true,
   "description": "Allô Région application",
   "author": "Edifice",
@@ -48,8 +48,8 @@
   "devDependencies": {
     "@commitlint/cli": "20.1.0",
     "@commitlint/config-conventional": "20.0.0",
-    "@edifice.io/cli": "2.6.10",
-    "@edifice.io/edifice-nestjs-core": "develop",
+    "@edifice.io/cli": "2.6.13",
+    "@edifice.io/edifice-nestjs-core": "1.0.6",
     "@eslint/js": "9.35.0",
     "@eslint/json": "0.13.2",
     "@types/node": "22.16.0",

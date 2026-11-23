@@ -1,6 +1,6 @@
 {
   "name": "@edifice.io/alloregion-client-rest-rn",
-  "version": "1.0.3-develop.0",
+  "version": "1.0.4",
   "description": "React Native compatible version of alloregion-client-rest",
   "author": "",
   "private": false,
