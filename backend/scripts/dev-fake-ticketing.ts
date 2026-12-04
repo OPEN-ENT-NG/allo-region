@@ -20,7 +20,7 @@ const TEXT_FIELDS = {
   profil: 32,
   titre: 128,
   thematique: 128,
-  description: 255,
+  description: 1000,
   localisation: 128,
 } as const;
 const PHOTO_FIELDS = ["photo1", "photo2", "photo3"] as const;

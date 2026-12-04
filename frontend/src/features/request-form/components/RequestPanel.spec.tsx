@@ -335,7 +335,7 @@ describe("RequestPanel", () => {
     await renderForm();
 
     const detail = screen.getByLabelText("Détail du signalement :");
-    expect(detail).toHaveAttribute("maxLength", "255");
+    expect(detail).toHaveAttribute("maxLength", "1000");
     expect(detail).toHaveAccessibleDescription(
       "Donne le plus de détails possible pour accélérer la prise en charge.",
     );

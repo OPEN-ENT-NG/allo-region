@@ -250,7 +250,7 @@ describe("RequestsController (multipart)", () => {
   });
 
   it("counts a line break of the detail as one character", async () => {
-    // 256 characters as sent, 255 once the CRLF is counted once.
+    // One character over the limit as sent, at the limit once the CRLF is counted once.
     const firstLine = "x".repeat(REQUEST_CONSTRAINTS.descriptionMaxLength - 3);
 
     const response = await post({

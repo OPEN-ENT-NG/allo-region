@@ -3,7 +3,7 @@
 // The location is the user's own, within the Region's 128 characters.
 export const REQUEST_CONSTRAINTS = {
   titleMaxLength: 80,
-  descriptionMaxLength: 255,
+  descriptionMaxLength: 1000,
   locationMaxLength: 50,
   maxPhotos: 3,
   maxPhotoBytes: 2 * 1024 * 1024,
