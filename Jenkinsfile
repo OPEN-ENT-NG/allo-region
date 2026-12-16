@@ -38,6 +38,40 @@ pipeline {
         }
       }
     }
+    // Publishes on Nexus the folders the npmjs stage(s) have just published, as they are: same
+    // versions (already written by edifice-update-rn-version, not called again), same dist-tag,
+    // no rebuild.
+    // TODO(ENABLING-1453): make Nexus blocking once consumers read these packages from it
+    stage('Publish Nexus') {
+      steps {
+        // Transition: a Nexus failure marks the build unstable without undoing npmjs
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          // Read here, not in a global environment: a missing credential must not block npmjs
+          withCredentials([usernamePassword(credentialsId: 'nexus-npm-publish', usernameVariable: 'NEXUS_NPM_USR', passwordVariable: 'NEXUS_NPM_PSW')]) {
+            configFileProvider([configFile(fileId: '.npmrc-infra-front-nexus', variable: 'NPMRC')]) {
+              script {
+                def localBranch = env.GIT_BRANCH.replace('origin/', '')
+                def tagBranch = localBranch == 'main' ? 'latest' : localBranch
+                def dryRun = env.DRY_RUN ?: 'false'
+                try {
+                  // Project .npmrc files win over --userconfig and route @edifice.io to npmjs:
+                  // replace them for this stage only, then restore them
+                  sh 'cp $NPMRC client/rest/.npmrc && cp $NPMRC client/rest/dist/react-native/.npmrc'
+                  // Nexus uses basic auth: NPM_TOKEN carries base64(user:password) for _auth;
+                  // set +x keeps it out of the log (Jenkins only masks the raw password):
+                  // never trace this step nor publish:nexus (no set -x, no echo of NPM_TOKEN).
+                  // -e NPM_TOKEN without a value: passed from the environment, never on the command line
+                  sh """set +x; export NPM_TOKEN=\$(printf "%s:%s" "\$NEXUS_NPM_USR" "\$NEXUS_NPM_PSW" | base64 | tr -d "\\n")
+                    docker compose run -e NPM_TOKEN -e PUBLISH_TAG=${tagBranch} -e DRY_RUN=${dryRun} --rm -u "\$USER_UID:\$GROUP_GID" node sh -c 'pnpm publish:nexus'"""
+                } finally {
+                  sh 'git checkout -- client/rest/.npmrc && if [ -d client/rest/dist/react-native ]; then cp client/rest/.npmrc client/rest/dist/react-native/.npmrc; fi'
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }
 

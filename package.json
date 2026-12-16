@@ -43,6 +43,7 @@
     "docs:swagger:pdf": "pnpm --filter '*-backend' docs:pdf --host=${SWAGGER_HOST:-127.0.0.1} --port=${SWAGGER_PORT:-3004}",
     "publish": "X_DOCKER_NPM_TOKEN=${NPM_TOKEN} edifice publish --dry-run=false --debug",
     "publish:client-rest": "pnpm --filter *-client-rest run publish:all",
+    "publish:nexus": "cd client/rest/dist/react-native && npm publish --no-git-checks --access public --tag=$PUBLISH_TAG --dry-run=${DRY_RUN} && cd ../.. && npm publish --no-git-checks --access public --tag=$PUBLISH_TAG --dry-run=${DRY_RUN}",
     "copy:static": "rm -rf ./backend/public/* && mkdir -p ./backend/public/ && cp -R ./frontend/dist/*.html ./backend/public/ && cp -R ./frontend/dist/public/* ./backend/public/"
   },
   "devDependencies": {
