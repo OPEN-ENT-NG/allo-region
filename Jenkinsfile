@@ -54,9 +54,9 @@ pipeline {
                 def tagBranch = localBranch == 'main' ? 'latest' : localBranch
                 def dryRun = env.DRY_RUN ?: 'false'
                 try {
-                  // Project .npmrc files win over --userconfig and route @edifice.io to npmjs:
+                  // Project .npmrc files win over --userconfig and carry the npmjs auth:
                   // replace them for this stage only, then restore them
-                  sh 'cp $NPMRC client/rest/.npmrc && cp $NPMRC client/rest/dist/react-native/.npmrc'
+                  sh 'cp "$NPMRC" client/rest/.npmrc && cp "$NPMRC" client/rest/dist/react-native/.npmrc'
                   // Nexus uses basic auth: NPM_TOKEN carries base64(user:password) for _auth;
                   // set +x keeps it out of the log (Jenkins only masks the raw password):
                   // never trace this step nor publish:nexus (no set -x, no echo of NPM_TOKEN).
