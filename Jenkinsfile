@@ -21,9 +21,21 @@ pipeline {
         }
       }
     }
+    // Fetches the CLI from its Docker image at each build instead of using the edifice binary
+    // installed on the Jenkins host, which is not kept up to date. EDIFICE_CLI_VERSION picks a
+    // version (latest when unset or empty).
+    stage('Fetch CLI') {
+      steps {
+        sh '''cli_container=$(docker create --pull always opendigitaleducation/edifice-cli:${EDIFICE_CLI_VERSION:-latest})
+          trap 'docker rm -v "$cli_container" > /dev/null' EXIT
+          docker cp "$cli_container:/root/edifice" ./edifice
+          chmod +x edifice
+          ./edifice version'''
+      }
+    }
     stage('Build image') {
       steps {
-        sh 'edifice image --archs=linux/amd64 --force'
+        sh './edifice image --archs=linux/amd64 --force'
       }
     }
     stage('Publish client') {

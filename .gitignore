@@ -48,3 +48,5 @@ Dockerfile
 .pnpm-store
 **/.env.*
 !**/.env.template
+# edifice CLI fetched by the Jenkinsfile
+/edifice
