@@ -1,8 +1,11 @@
 # Allô Région
 
-Application Allô Région pour l'ENT (code technique `alloregion`) : l'utilisateur signale un dysfonctionnement ou propose une amélioration pour son établissement, la demande part au service de la Région, et il retrouve ensuite ses demandes.
+- Licence : [AGPL v3](LICENSE) - Copyright Région Hauts-de-France
+- Développeur(s) : Edifice
+- Financeur(s) : Région Hauts-de-France
+- Description : application de l'ENT (code technique `alloregion`) avec laquelle l'utilisateur signale un dysfonctionnement ou propose une amélioration pour son établissement. La demande part au service de la Région, et il retrouve ensuite ses demandes.
 
-Monorepo pnpm sur le même socle que `collect`, `communities` et `edifice-h5p`. Les conventions sont dans [`CLAUDE.md`](CLAUDE.md).
+Monorepo pnpm. Les conventions sont dans [`CLAUDE.md`](CLAUDE.md).
 
 ## Structure
 

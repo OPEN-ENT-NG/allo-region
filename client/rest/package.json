@@ -4,7 +4,7 @@
   "description": "Typed REST client for the Allô Région application",
   "author": "",
   "private": false,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "exports": {
     ".": {
       "import": "./dist/browser/index.js",
