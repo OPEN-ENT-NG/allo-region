@@ -1,6 +1,6 @@
 {
   "name": "@edifice.io/alloregion-client-rest",
-  "version": "1.0.6",
+  "version": "1.0.6-develop.0",
   "description": "Typed REST client for the Allô Région application",
   "author": "",
   "private": false,
@@ -39,7 +39,7 @@
     "test:watch": "vitest --watch"
   },
   "dependencies": {
-    "@edifice.io/rest-client-base": "2.6.21",
+    "@edifice.io/rest-client-base": "develop",
     "@nestjs/swagger": "11.2.0",
     "class-transformer": "0.5.1",
     "class-validator": "0.14.2"
@@ -66,7 +66,7 @@
     "pnpm": ">=8"
   },
   "devDependencies": {
-    "@edifice.io/client": "2.6.21",
+    "@edifice.io/client": "develop",
     "@types/uuid": "10.0.0",
     "tsc-alias": "1.8.16"
   }
